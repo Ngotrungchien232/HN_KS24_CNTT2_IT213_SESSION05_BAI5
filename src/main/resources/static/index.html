@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R-Hotels CRM Support Agent | Trợ lý Tra cứu & Áp dụng Voucher</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --bg-card: rgba(17, 24, 39, 0.75);
+            --bg-card-hover: rgba(31, 41, 55, 0.85);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-gold: rgba(212, 175, 55, 0.3);
+            --gold-primary: #d4af37;
+            --gold-light: #f5d77f;
+            --gold-gradient: linear-gradient(135deg, #d4af37 0%, #f5d77f 50%, #aa820a 100%);
+            --accent-blue: #3b82f6;
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --font-display: 'Outfit', sans-serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(59, 130, 246, 0.06) 0%, transparent 40%);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--gold-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #0b0f19;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.35);
+        }
+
+        .brand-text h1 {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-text p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--accent-emerald);
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-emerald);
+            box-shadow: 0 0 8px var(--accent-emerald);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 480px 1fr;
+            gap: 1.5rem;
+            height: calc(100vh - 85px);
+        }
+
+        /* Left Column: Live CRM State */
+        .db-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .panel-title {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--gold-light);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-reset {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+            padding: 0.35rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-reset:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .card-group-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .data-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.85rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .data-card:hover {
+            border-color: var(--border-gold);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .card-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .card-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .badge-pill {
+            padding: 0.15rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .badge-unpaid { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .badge-paid { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-cancelled { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .badge-vip { background: var(--gold-gradient); color: #0b0f19; font-weight: 700; }
+        .badge-gold { background: rgba(212, 175, 55, 0.2); color: var(--gold-light); }
+
+        /* Right Column: Chat Agent Area */
+        .chat-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            padding: 0.75rem 1.5rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .btn-scenario {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-scenario:hover {
+            border-color: var(--gold-primary);
+            color: var(--gold-light);
+            background: rgba(212, 175, 55, 0.08);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .message {
+            display: flex;
+            gap: 1rem;
+            max-width: 85%;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message.assistant {
+            align-self: flex-start;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .avatar.agent {
+            background: var(--gold-gradient);
+            color: #0b0f19;
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.4);
+        }
+
+        .avatar.user-avt {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: #ffffff;
+        }
+
+        .msg-bubble {
+            padding: 1rem 1.25rem;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .message.user .msg-bubble {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #ffffff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.assistant .msg-bubble {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+        }
+
+        .msg-bubble p {
+            margin-bottom: 0.5rem;
+        }
+
+        .msg-bubble p:last-child {
+            margin-bottom: 0;
+        }
+
+        .msg-bubble ul, .msg-bubble ol {
+            padding-left: 1.25rem;
+            margin: 0.5rem 0;
+        }
+
+        .msg-bubble li {
+            margin-bottom: 0.25rem;
+        }
+
+        /* Tool calling animation card inside chat */
+        .tool-chain-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(212, 175, 55, 0.12);
+            border: 1px solid var(--border-gold);
+            color: var(--gold-light);
+            font-size: 0.72rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Input Form */
+        .chat-input-area {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .input-form {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.85rem 1.25rem;
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 0.92rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+        }
+
+        .btn-send {
+            background: var(--gold-gradient);
+            border: none;
+            color: #0b0f19;
+            padding: 0 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-send:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading Dots */
+        .typing-dots {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+        }
+
+        .typing-dots span {
+            width: 6px;
+            height: 6px;
+            background: var(--gold-light);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            .db-panel {
+                height: 380px;
+            }
+            .chat-panel {
+                height: 600px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="brand">
+            <div class="logo-badge">R</div>
+            <div class="brand-text">
+                <h1>R-HOTELS CRM SUPPORT AGENT</h1>
+                <p>Trợ lý ảo Tra cứu CRM & Tự động áp dụng Voucher đa công cụ</p>
+            </div>
+        </div>
+        <div class="status-badge">
+            <div class="status-dot"></div>
+            <span>Spring AI Tool Chaining Active</span>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="container">
+        
+        <!-- Left: Live Database & CRM Inspector -->
+        <div class="db-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span>🏢</span> CƠ SỞ DỮ LIỆU CRM & HÓA ĐƠN
+                </div>
+                <button class="btn-reset" onclick="resetDatabase()">🔄 Reset DB</button>
+            </div>
+
+            <!-- Invoices Section -->
+            <div>
+                <div class="card-group-title">HÓA ĐƠN ĐẶT PHÒNG (PMS)</div>
+                <div id="invoices-list">Đang tải dữ liệu...</div>
+            </div>
+
+            <!-- Customers Section -->
+            <div>
+                <div class="card-group-title">DANH BẠ KHÁCH HÀNG (CRM)</div>
+                <div id="customers-list">Đang tải dữ liệu...</div>
+            </div>
+
+            <!-- Vouchers Section -->
+            <div>
+                <div class="card-group-title">KHO VOUCHER KHÁCH HÀNG</div>
+                <div id="vouchers-list">Đang tải dữ liệu...</div>
+            </div>
+        </div>
+
+        <!-- Right: AI Chat Interface -->
+        <div class="chat-panel">
+            <div class="chat-header">
+                <div>
+                    <h3 style="font-family: var(--font-display); font-size: 1rem; color: var(--gold-light);">Hội thoại với Trợ lý CRM</h3>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary);" id="session-id-display">Session: ...</p>
+                </div>
+                <button class="btn-scenario" onclick="clearChatSession()">🗑️ Phiên mới</button>
+            </div>
+
+            <!-- Quick Scenarios -->
+            <div class="quick-actions">
+                <span style="font-size: 0.75rem; color: var(--text-muted); align-self: center;">Kịch bản mẫu:</span>
+                <button class="btn-scenario" onclick="runScenario(1)">
+                    ⭐ 1. Áp voucher tốt nhất cho HD999
+                </button>
+                <button class="btn-scenario" onclick="runScenario(2)">
+                    🛡️ 2. Thử hóa đơn đã thanh toán HD888
+                </button>
+                <button class="btn-scenario" onclick="runScenario(3)">
+                    ❓ 3. Chưa cung cấp thông tin KH
+                </button>
+            </div>
+
+            <!-- Chat Messages Area -->
+            <div class="chat-messages" id="chat-messages">
+                <div class="message assistant">
+                    <div class="avatar agent">R</div>
+                    <div class="msg-bubble">
+                        <div class="tool-chain-badge">🤖 R-Hotels CRM Assistant</div>
+                        <p>Kính chào Quý khách đến với dịch vụ Chăm sóc Khách hàng của <strong>R-Hotels</strong>!</p>
+                        <p>Em có thể hỗ trợ Quý khách tra cứu thông tin thành viên, kiểm tra các mã giảm giá đặc quyền và áp dụng voucher tốt nhất trực tiếp vào đơn đặt phòng của Quý khách. Quý khách cần em hỗ trợ mã phòng nào hôm nay ạ?</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input Area -->
+            <div class="chat-input-area">
+                <form class="input-form" onsubmit="sendMessage(event)">
+                    <input type="text" id="user-input" class="chat-input" placeholder="Nhập yêu cầu (Ví dụ: Áp dụng giúp tôi mã giảm giá tốt nhất của tôi vào đơn đặt phòng HD999 nhé)..." autocomplete="off" />
+                    <button type="submit" id="btn-submit" class="btn-send">
+                        <span>Gửi</span>
+                        <span>➤</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let conversationId = 'sess_' + Math.random().toString(36).substring(2, 10);
+        document.getElementById('session-id-display').textContent = 'Session: ' + conversationId;
+
+        // Load DB State on start
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchDatabaseState();
+        });
+
+        async function fetchDatabaseState() {
+            try {
+                const res = await fetch('/api/crm/data');
+                if (!res.ok) return;
+                const data = await res.json();
+                renderInvoices(data.invoices);
+                renderCustomers(data.customers);
+                renderVouchers(data.customerVouchers);
+            } catch (err) {
+                console.error('Lỗi tải dữ liệu DB:', err);
+            }
+        }
+
+        function renderInvoices(invoices) {
+            const container = document.getElementById('invoices-list');
+            if (!invoices || Object.keys(invoices).length === 0) {
+                container.innerHTML = '<p style="font-size: 0.8rem; color: var(--text-muted);">Không có hóa đơn</p>';
+                return;
+            }
+
+            let html = '';
+            for (const [id, inv] of Object.entries(invoices)) {
+                let badgeClass = 'badge-unpaid';
+                let statusText = 'Chưa thanh toán';
+                if (inv.status === 'PAID') { badgeClass = 'badge-paid'; statusText = 'Đã thanh toán'; }
+                else if (inv.status === 'CANCELLED') { badgeClass = 'badge-cancelled'; statusText = 'Đã hủy'; }
+
+                html += `
+                <div class="data-card">
+                    <div class="card-row">
+                        <strong style="color: var(--gold-light); font-size: 0.88rem;">${inv.invoiceId}</strong>
+                        <span class="badge-pill ${badgeClass}">${statusText}</span>
+                    </div>
+                    <div class="card-row" style="color: var(--text-secondary);">
+                        <span>Khách: <strong>${inv.customerId}</strong></span>
+                        <span>${inv.roomType}</span>
+                    </div>
+                    <div class="card-row" style="margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px dashed rgba(255,255,255,0.06);">
+                        <span>Gốc: ${Number(inv.originalAmount).toLocaleString('vi-VN')} đ</span>
+                        <span style="color: #34d399; font-weight: 600;">Còn: ${Number(inv.finalAmount).toLocaleString('vi-VN')} đ</span>
+                    </div>
+                    ${inv.appliedVoucherCode ? `<div class="card-row" style="color: var(--gold-light); font-size: 0.75rem; margin-top: 0.2rem;">🎟️ Đã áp mã: <strong>${inv.appliedVoucherCode}</strong> (Giảm: ${Number(inv.discountAmount).toLocaleString('vi-VN')} đ)</div>` : ''}
+                </div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function renderCustomers(customers) {
+            const container = document.getElementById('customers-list');
+            let html = '';
+            for (const [id, c] of Object.entries(customers)) {
+                html += `
+                <div class="data-card">
+                    <div class="card-row">
+                        <strong style="color: var(--text-primary);">${c.name} (${c.id})</strong>
+                        <span class="badge-pill badge-vip">${c.membershipTier}</span>
+                    </div>
+                    <div class="card-row" style="color: var(--text-secondary); font-size: 0.78rem;">
+                        <span>📞 ${c.phone}</span>
+                        <span>✉️ ${c.email}</span>
+                    </div>
+                </div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function renderVouchers(vouchersMap) {
+            const container = document.getElementById('vouchers-list');
+            let html = '';
+            for (const [custId, list] of Object.entries(vouchersMap)) {
+                for (const v of list) {
+                    const isExpired = new Date(v.expiryDate) < new Date();
+                    let statusLabel = v.isUsed ? '<span class="badge-pill badge-cancelled">Đã dùng</span>' : 
+                                      (isExpired ? '<span class="badge-pill badge-cancelled">Hết hạn</span>' : 
+                                      '<span class="badge-pill badge-paid">Khả dụng</span>');
+
+                    html += `
+                    <div class="data-card" style="font-size: 0.8rem;">
+                        <div class="card-row">
+                            <span style="font-weight: 700; color: var(--gold-primary);">🎟️ ${v.code} (-${v.discountPercent}%)</span>
+                            ${statusLabel}
+                        </div>
+                        <div class="card-row" style="color: var(--text-secondary); font-size: 0.75rem;">
+                            <span>Thuộc KH: <strong>${custId}</strong></span>
+                            <span>HSD: ${v.expiryDate}</span>
+                        </div>
+                    </div>`;
+                }
+            }
+            container.innerHTML = html;
+        }
+
+        async function resetDatabase() {
+            try {
+                await fetch('/api/crm/reset', { method: 'POST' });
+                await fetchDatabaseState();
+                alert('Đã reset toàn bộ dữ liệu CRM & Hóa đơn về mặc định!');
+            } catch (e) {
+                alert('Lỗi reset database');
+            }
+        }
+
+        function clearChatSession() {
+            conversationId = 'sess_' + Math.random().toString(36).substring(2, 10);
+            document.getElementById('session-id-display').textContent = 'Session: ' + conversationId;
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = `
+                <div class="message assistant">
+                    <div class="avatar agent">R</div>
+                    <div class="msg-bubble">
+                        <div class="tool-chain-badge">🤖 R-Hotels CRM Assistant</div>
+                        <p>Đã bắt đầu phiên làm việc mới. Quý khách cần em hỗ trợ tra cứu hoặc áp dụng ưu đãi cho đơn đặt phòng nào ạ?</p>
+                    </div>
+                </div>`;
+        }
+
+        async function sendMessage(e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById('user-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            appendMessage('user', text);
+            input.value = '';
+
+            const btnSubmit = document.getElementById('btn-submit');
+            btnSubmit.disabled = true;
+
+            const loadingId = appendLoadingBubble();
+
+            try {
+                const res = await fetch('/api/crm/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        conversationId: conversationId,
+                        message: text
+                    })
+                });
+
+                removeLoadingBubble(loadingId);
+
+                if (!res.ok) {
+                    appendMessage('assistant', 'Em rất tiếc, đã có lỗi kết nối đến máy chủ. Quý khách vui lòng thử lại sau giây lát ạ.');
+                } else {
+                    const data = await res.json();
+                    appendMessage('assistant', formatMarkdown(data.response));
+                    // Refresh DB state to see updated discounts in real-time
+                    fetchDatabaseState();
+                }
+            } catch (err) {
+                removeLoadingBubble(loadingId);
+                appendMessage('assistant', 'Lỗi mạng hoặc không thể kết nối tới dịch vụ AI CRM.');
+            } finally {
+                btnSubmit.disabled = false;
+            }
+        }
+
+        function appendMessage(role, content) {
+            const container = document.getElementById('chat-messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${role}`;
+
+            if (role === 'user') {
+                msgDiv.innerHTML = `
+                    <div class="avatar user-avt">Khách</div>
+                    <div class="msg-bubble">${content}</div>
+                `;
+            } else {
+                msgDiv.innerHTML = `
+                    <div class="avatar agent">R</div>
+                    <div class="msg-bubble">
+                        <div class="tool-chain-badge">✨ R-Hotels Support Agent</div>
+                        <div>${content}</div>
+                    </div>
+                `;
+            }
+
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function appendLoadingBubble() {
+            const id = 'loading_' + Date.now();
+            const container = document.getElementById('chat-messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message assistant';
+            msgDiv.id = id;
+            msgDiv.innerHTML = `
+                <div class="avatar agent">R</div>
+                <div class="msg-bubble">
+                    <div class="tool-chain-badge">⚙️ Đang phân tích & Gọi công cụ CRM...</div>
+                    <div class="typing-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            `;
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+            return id;
+        }
+
+        function removeLoadingBubble(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function formatMarkdown(text) {
+            if (!text) return '';
+            // Basic formatting for nice display
+            return text
+                .replace(/\n\n/g, '<br><br>')
+                .replace(/\n- /g, '<br>• ')
+                .replace(/\n/g, '<br>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        }
+
+        function runScenario(num) {
+            const input = document.getElementById('user-input');
+            if (num === 1) {
+                // Happy path with customer identification in context
+                input.value = "Chào em, tôi là khách hàng KH888. Áp dụng giúp tôi mã giảm giá tốt nhất của tôi vào đơn đặt phòng mã HD999 nhé.";
+            } else if (num === 2) {
+                // Defense test on PAID invoice
+                input.value = "Tôi là KH888, hãy áp dụng mã giảm giá VIP20 của tôi vào đơn đặt phòng HD888.";
+            } else if (num === 3) {
+                // Missing customer ID
+                input.value = "Áp dụng giúp tôi mã giảm giá tốt nhất vào đơn đặt phòng mã HD999 với.";
+            }
+            sendMessage();
+        }
+    </script>
+</body>
+</html>
